@@ -1,4 +1,4 @@
-# Verificación de la integración Naruto / Niko
+# Verificación de la integración del luchador de Kung Fu / Niko
 
 ## Entorno y alcance
 
@@ -34,9 +34,9 @@ En un entorno que ya tenga Chromium instalado, puede especificarse `PLAYWRIGHT_C
 
 - Instalación limpia con `npm ci`: correcta.
 - Preparación de modelos/retrato/fuentes: correcta; los hashes de procedencia coinciden.
-- `npm test`: **35/35 pruebas aprobadas**.
+- `npm test`: **39/39 pruebas aprobadas**.
 - `npm run build`: correcto, sin FBX/Blender/DAE en el despliegue y con los avisos de licencia incluidos.
-- `npm audit`: **0 vulnerabilidades reportadas** en las dependencias instaladas.
+- `npm ci` informa **2 vulnerabilidades de severidad alta** en el árbol de dependencias; no se modificaron dependencias en este cambio.
 - Suite completa contra **el build de producción** servido en el puerto 4174: **14/14 pruebas aprobadas** (Chromium 149.0.7827.0, render por software).
 - `git diff --check` y comprobación de sintaxis JavaScript: correctos.
 
@@ -44,10 +44,11 @@ Los resultados anteriores corresponden a ejecución local. Esta PR no añade un 
 
 ## Cobertura automatizada
 
-### Unitarias (35)
+### Unitarias (39)
 
-- Identidad y hashes de originales/derivados; presupuesto de tamaño, cuatro pieles, texturas embebidas y 93 huesos de Naruto.
-- Ventanas de preparación/contacto/recuperación y recuperación de poses.
+- Identidad y hashes de assets; GLB del luchador de Kung Fu (11 huesos) y piezas de la ciudad.
+- Ventanas de preparación/contacto/recuperación, guardia con blockstun por movimiento, parry con ventana y cooldown, e interrupción de ataques.
+- Direccionalidad persistente de proyectiles, bloqueo de binds y cooldown de agarres.
 - Continuidad del ciclo de movimiento; reinicio explícito de un nuevo ataque.
 - Entrada de teclado, aliases, repetición de tecla, formularios, reasignación/cancelación y reparación de asignaciones duplicadas.
 - Propiedad de cada pulsación multitáctil, combinación de teclado + táctil y limpieza al perder el foco.
@@ -64,10 +65,10 @@ Los resultados anteriores corresponden a ejecución local. Esta PR no añade un 
 
 | Prueba | Resultado esperado |
 | --- | --- |
-| Carga de modelos | Naruto real, cuatro pieles y ciudad instanciada; ningún FBX/DAE/Blender ni CDN remoto en las peticiones del juego |
+| Carga de modelos | Luchador de Kung Fu (una malla con esqueleto de 11 huesos) y ciudad instanciada; ningún FBX/DAE/Blender ni CDN remoto en las peticiones del juego |
 | Teclado de PC | Movimiento con flechas, ataque con daño, pausa y reanudación sin deriva |
 | Reasignación y nombre | Tecla guardada tras recargar, ayuda actualizada y texto tratado como texto |
-| Editor | Cinco técnicas previsualizables, Naruto por defecto y editor procedural opcional funcional |
+| Editor | Cinco técnicas previsualizables, Luchador de Kung Fu por defecto y editor procedural opcional funcional |
 | Calidad | Escenario actualizado y bloom activado, liberado y vuelto a activar |
 | Escenarios / recursos | Las seis composiciones se renderizan; tres reinicios del mismo combate no acumulan geometrías/texturas |
 | Campaña | K.O., objetos, siguiente oleada, guardado de misión y desbloqueo/siguiente misión |

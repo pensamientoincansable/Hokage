@@ -24,6 +24,10 @@
     "../img/logo-ui.webp": {
       "bytes": 15810,
       "sha256": "5d8f8d77b57e86b1cb2bb9c8b3ecda9fb05892dcc470c3d61c1bebbff3138582"
+    },
+    "luchador-de-kung-fta-t-7.glb": {
+      "bytes": 21621548,
+      "sha256": "21ccbc0b2f0c7428eae8426f9961cd7d7a9672af17733c69418a074c9067f98a"
     }
   },
   "cityParts": [

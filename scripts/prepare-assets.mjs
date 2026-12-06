@@ -34,6 +34,11 @@ try {
     manifest.outputs[filename] = { bytes: data.length, sha256: createHash("sha256").update(data).digest("hex") };
     console.log(`${filename}: ${(data.length / 1024).toFixed(1)} KB`);
   }
+  const suppliedFighter = await readFile("assets/models/luchador-de-kung-fta-t-7.glb");
+  manifest.outputs["luchador-de-kung-fta-t-7.glb"] = {
+    bytes: suppliedFighter.length,
+    sha256: createHash("sha256").update(suppliedFighter).digest("hex"),
+  };
   await writeFile("assets/models/manifest.json", JSON.stringify(manifest, null, 2) + "\n");
 } finally {
   await browser?.close();

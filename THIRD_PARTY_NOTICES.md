@@ -16,9 +16,10 @@ La licencia del código de HOKAGE se encuentra en `LICENSE`. No sustituye las li
 
 ## Assets aportados al repositorio
 
-- `Naruto/`: modelo y texturas del personaje Naruto, cuyos derechos corresponden a sus respectivos titulares. La carpeta no identifica la licencia del modelo ni al extractor/modelador.
+- `assets/models/luchador-de-kung-fta-t-7.glb`: modelo del Luchador de Kung Fu aportado al repositorio. No se incluye información verificable sobre autoría o licencia.
+- `Naruto/` y `assets/models/naruto.glb`: modelo y texturas de Naruto conservados como material histórico; los derechos pertenecen a sus respectivos titulares. La carpeta no identifica la licencia del modelo ni al extractor/modelador.
 - `assets/futuristic low poly city by niko.fbx` y `.blend`: ciudad atribuida a **Niko** por el nombre de los archivos aportados. No se adjuntó una licencia verificable.
-- `assets/models/*.glb` y el retrato nuevo son derivados de los archivos anteriores, no obras de terceros descargadas durante esta integración.
+- `assets/models/niko-city-kit.glb` y el retrato histórico son derivados de los archivos anteriores, no obras de terceros descargadas durante esta integración.
 - El resto del arte de `assets/img/` ya existía en el repositorio. Su presencia no certifica derechos de explotación.
 
 Consulta `assets/models/README.md` para el origen y las transformaciones. Deben verificarse los permisos de esos assets antes de una redistribución pública o comercial. No se afirma que estén cubiertos por MIT, OFL o la licencia del código.

@@ -1,6 +1,12 @@
 # Assets de ejecución y procedencia
 
-## Personaje
+## Personaje inicial: Luchador de Kung Fu
+
+`luchador-de-kung-fta-t-7.glb` es el modelo aportado al repositorio y se carga directamente en el juego. Incluye una malla skinned de 237 254 vértices, un esqueleto de 11 huesos, una animación `idle breathe` y alcanza 3,555 unidades de alto en el origen. El adaptador de juego lo normaliza a 2,2 unidades y reutiliza las poses de combate de `js/martial-arts.js`.
+
+El archivo ocupa 21 621 548 bytes (aprox. 20,6 MiB). El manifiesto registra su tamaño y SHA-256; no se han aplicado modificaciones al GLB aportado.
+
+## Modelo Naruto histórico
 
 `naruto.glb` deriva exclusivamente de:
 
@@ -51,14 +57,15 @@ npm test
 - `scripts/prepare-symbol-font.mjs`: selecciona solo los fragmentos de Noto Sans JP necesarios para los símbolos del juego.
 - `manifest.json`: hashes de los originales y los derivados, tamaños y mapa de piezas.
 
-El navegador de **juego** solo carga los dos GLB preparados. `npm run build` no distribuye `/Naruto` ni los FBX/Blender originales. Los derivados pequeños se versionan porque son necesarios para ejecutar el juego; los informes, cachés y builds no se versionan.
+El navegador del **juego** carga el GLB aportado del luchador y el GLB preparado de la ciudad; `naruto.glb` se conserva solo para reproducir el pipeline histórico. `npm run build` no distribuye `/Naruto` ni los FBX/Blender originales. Los GLB necesarios para ejecutar el juego se versionan; los informes, cachés y builds no se versionan.
 
 Las geometrías/texturas de la biblioteca viven durante la sesión y se marcan como compartidas. Cada instancia tiene sus propios materiales/esqueleto. `js/resources.js` libera solo recursos propios al reconstruir personajes, escenarios y efectos, para no invalidar las plantillas reutilizadas.
 
 ## Créditos y permisos
 
 - **Futuristic low poly city by Niko:** atribución tomada del nombre de los archivos aportados. No se añade un enlace ni una licencia que no conste en el repositorio.
-- **Naruto:** personaje de sus respectivos titulares. Modelo y texturas aportados en `/Naruto`; no hay créditos del extractor/modelador ni licencia verificable en esa carpeta.
+- **Luchador de Kung Fu:** GLB aportado al repositorio; no se incluye información verificable de autoría ni licencia.
+- **Naruto (histórico):** personaje de sus respectivos titulares. Modelo y texturas aportados en `/Naruto`; no hay créditos del extractor/modelador ni licencia verificable en esa carpeta.
 - Las animaciones de esta integración están escritas en el proyecto, sin usar clips externos.
 - Fuentes Fontsource (incluidos los fragmentos Noto Sans JP): SIL Open Font License 1.1; los paquetes instalados contienen sus avisos de licencia.
 

@@ -40,6 +40,8 @@ export class Fighter {
     this.blockstun = 0;
     this.invuln = 0;
     this.freeze = 0;
+    this.parryWindow = 0;
+    this.parryCooldown = 0;
     this.flash = 0;
     this.coyote = 0;
     this.jumpBuffer = 0;
@@ -191,7 +193,7 @@ export class Match {
     f.timer = 0;
     f.animLock = mv.startup + mv.active + mv.recovery;
     f.attackHit = false;
-    f.cd.grab = 0.65;
+    f.cd.grab = 1.2;
     f.ninja.animator.play("grab", f.animLock, true);
     this.onEvent({ type: "grab_attempt", fighter: f });
     return true;
@@ -273,8 +275,10 @@ export class Match {
         x: f.x + f.facing * 0.8,
         y: f.y + 1.15,
         vx: (spec.speed || 11) * f.facing,
+        direction: f.facing,
         owner: f,
         damage: spec.damage * f.dmgOut(),
+        blockstun: spec.blockstun ?? 0.18,
         size: spec.size || 0.35,
         hitstun: spec.hitstun || 0.35,
         knock: spec.knock || 2.6,
@@ -294,7 +298,7 @@ export class Match {
       f.attackHit = false;
       f.move = {
         damage: spec.damage * f.dmgOut(), hitstun: spec.hitstun || 0.45,
-        knock: 4, range: 1.7, height: 1.4, chip: 3, statuses,
+        knock: 4, range: 1.7, height: 1.4, chip: 3, statuses, blockstun: spec.blockstun ?? 0.22,
         startup: 0, active: 0.2, recovery: 0.12,
       };
       f.ninja.animator.play("dash", 0.32, true);
@@ -302,8 +306,10 @@ export class Match {
       this.traps.push({
         x: opp.x,
         y: 0,
+        direction: Math.sign(opp.x - f.x) || f.facing,
         owner: f,
         damage: spec.damage * f.dmgOut(),
+        blockstun: spec.blockstun ?? 0.18,
         hitstun: spec.hitstun || 0.5,
         age: 0,
         life: 0.55,
@@ -311,8 +317,9 @@ export class Match {
         statuses,
       });
     } else if (spec.type === "bind") {
-      if (Math.abs(opp.x - f.x) < 4.5 && opp.y < 1.4) {
-        this.applyHit(opp, f, spec.damage * f.dmgOut(), spec.hitstun || 0.8, 0.5, false, 0, statuses);
+      if (Math.abs(opp.x - f.x) < 4.5 && opp.y < 1.4 && (opp.x - f.x) * f.facing > 0) {
+        const blocked = opp.blocking && opp.hitstun <= 0 && opp.facing === -f.facing;
+        this.applyHit(opp, f, spec.damage * f.dmgOut(), spec.hitstun || 0.8, 0.5, blocked, spec.chip ?? 2, statuses, spec.blockstun ?? 0.24, f.facing);
       }
     } else if (spec.type === "melee") {
       this.tryHit(
@@ -340,7 +347,7 @@ export class Match {
     if (dx > 0.15 && dx < mv.range && dy < mv.height) {
       atk.attackHit = true;
       const blocked = def.blocking && def.hitstun <= 0 && def.facing === -atk.facing && mv.id !== "grab";
-      this.applyHit(def, atk, mv.damage, mv.hitstun, mv.knock, blocked, mv.chip, mv.statuses);
+      this.applyHit(def, atk, mv.damage, mv.hitstun, mv.knock, blocked, mv.chip, mv.statuses, mv.blockstun ?? 0.18, atk.facing);
       return true;
     }
     return false;
@@ -380,11 +387,41 @@ export class Match {
     }
   }
 
-  applyHit(def, atk, damage, hitstun, knock, blocked, chip = 1, statuses = null) {
+  applyHit(def, atk, damage, hitstun, knock, blocked, chip = 1, statuses = null, blockstun = 0.18, direction = atk.facing, punishParriedAttacker = true) {
     if (this.over || def.invuln > 0 || !def.alive) return false;
+    const parried = def.parryWindow > 0 && def.facing === -direction;
+    if (parried) {
+      def.parryWindow = 0;
+      def.blockstun = 0;
+      def.vx = -def.facing * 0.45;
+      def.chakra = Math.min(100, def.chakra + 6);
+      if (punishParriedAttacker) {
+        atk.move = null;
+        atk.pendingSpec = null;
+        atk.bufferedAction = null;
+        atk.walkDir = 0;
+        atk.blocking = false;
+        atk.dashTime = 0;
+        atk.evadeTime = 0;
+        atk.attackHit = true;
+        atk.hitstun = Math.max(atk.hitstun, 0.3);
+        atk.animLock = Math.max(atk.animLock, 0.3);
+        atk.vx = -direction * 2.1;
+        atk.state = "hurt";
+        atk.ninja.animator.play("hurt", 0.3, true);
+      }
+      this.combo = 0;
+      this.comboTimer = 0;
+      this.comboOwner = null;
+      this.hitstop = 0.085;
+      this.shake = 0.18;
+      this.onEvent({ type: "parry", atk, def });
+      return true;
+    }
     if (blocked) {
+      def.parryWindow = 0;
       def.hp = Math.max(Math.min(1, def.hp), def.hp - chip);
-      def.blockstun = 0.18;
+      def.blockstun = Math.max(def.blockstun, blockstun);
       def.vx = def.facing * -1.2;
       def.chakra = Math.min(100, def.chakra + 3);
       atk.chakra = Math.min(100, atk.chakra + 2);
@@ -392,6 +429,7 @@ export class Match {
       this.hitstop = 0.04;
       return true;
     }
+    def.parryWindow = 0;
     if (this.comboOwner !== atk) this.combo = 0;
     this.comboOwner = atk;
     const shielded = def.buffs.shield > 0;
@@ -420,7 +458,7 @@ export class Match {
     def.walkDir = 0;
     def.blocking = false;
     if (!def.grabbedBy) {
-      def.vx = atk.facing * knock * (statuses && statuses.includes("gust") ? STATUS.gust.knock : 1);
+      def.vx = direction * knock * (statuses && statuses.includes("gust") ? STATUS.gust.knock : 1);
       def.vy = def.y > 0 ? 2.5 : 1.2;
     }
     def.crouch = false;
@@ -508,6 +546,11 @@ export class Match {
     if (this.hitstop > 0 || f.hitstun > 0 || f.blockstun > 0 || f.freeze > 0) return;
 
     const axis = Math.max(-1, Math.min(1, input.axis || 0));
+    const wasBlocking = f.blocking;
+    if (input.blockPressed && !wasBlocking && f.y <= 0 && f.parryCooldown <= 0 && this.canAct(f)) {
+      f.parryWindow = 0.12;
+      f.parryCooldown = 0.28;
+    }
     f.blocking = !!input.block && f.y <= 0 && f.animLock <= 0 && !f.grabTarget && !f.grabbedBy;
     f.crouch = !!input.down && f.y <= 0 && !f.blocking && f.animLock <= 0;
     if (f.jumpBuffer > 0 && f.animLock <= 0 && (f.y <= 0 || f.coyote > 0)) {
@@ -628,6 +671,8 @@ export class Match {
       f.blockstun = Math.max(0, f.blockstun - dt);
       f.invuln = Math.max(0, f.invuln - dt);
       f.flash = Math.max(0, f.flash - dt);
+      f.parryWindow = Math.max(0, f.parryWindow - dt);
+      f.parryCooldown = Math.max(0, f.parryCooldown - dt);
       f.ninja.update(dt, { flash: f.flash > 0, height: f.y, grabbed: true });
       f.sync();
       return;
@@ -641,6 +686,8 @@ export class Match {
       f.blockstun = Math.max(0, f.blockstun - dt);
       f.invuln = Math.max(0, f.invuln - dt);
       f.flash = Math.max(0, f.flash - dt);
+      f.parryWindow = Math.max(0, f.parryWindow - dt);
+      f.parryCooldown = Math.max(0, f.parryCooldown - dt);
       f.coyote = f.y <= 0 ? 0.1 : Math.max(0, f.coyote - dt);
       f.jumpBuffer = Math.max(0, f.jumpBuffer - dt);
       Object.keys(f.cd).forEach((k) => (f.cd[k] = Math.max(0, f.cd[k] - dt)));
@@ -686,6 +733,8 @@ export class Match {
     f.invuln = Math.max(0, f.invuln - dt);
     f.freeze = Math.max(0, f.freeze - dt);
     f.flash = Math.max(0, f.flash - dt);
+    f.parryWindow = Math.max(0, f.parryWindow - dt);
+    f.parryCooldown = Math.max(0, f.parryCooldown - dt);
     f.coyote = f.y <= 0 ? 0.1 : Math.max(0, f.coyote - dt);
     f.jumpBuffer = Math.max(0, f.jumpBuffer - dt);
     Object.keys(f.cd).forEach((k) => (f.cd[k] = Math.max(0, f.cd[k] - dt)));
@@ -774,7 +823,7 @@ export class Match {
       const def = this.other(p.owner);
       if (def.x >= Math.min(previousX, p.x) - 0.55 - (p.size || 0.3) && def.x <= Math.max(previousX, p.x) + 0.55 + (p.size || 0.3) && Math.abs(p.y - (def.y + 1.1)) < 0.7 && def.invuln <= 0 && !def.grabbedBy) {
         const blocked = def.blocking && def.facing !== Math.sign(p.vx);
-        this.applyHit(def, p.owner, p.damage, p.hitstun, p.knock, blocked, p.chip, p.statuses);
+        this.applyHit(def, p.owner, p.damage, p.hitstun, p.knock, blocked, p.chip, p.statuses, p.blockstun ?? 0.18, p.direction ?? Math.sign(p.vx), false);
         this.projectiles.splice(i, 1);
         continue;
       }
@@ -786,7 +835,9 @@ export class Match {
       t.age += dt;
       const def = this.other(t.owner);
       if (t.age > 0.18 && Math.abs(def.x - t.x) < 0.7 && def.y < 0.4 && !def.grabbedBy) {
-        this.applyHit(def, t.owner, t.damage, t.hitstun, 3.2, false, 2, t.statuses);
+        const direction = t.direction ?? t.owner.facing;
+        const blocked = def.blocking && def.hitstun <= 0 && def.facing === -direction;
+        this.applyHit(def, t.owner, t.damage, t.hitstun, 3.2, blocked, 2, t.statuses, t.blockstun ?? 0.2, direction, false);
         this.traps.splice(i, 1);
         continue;
       }

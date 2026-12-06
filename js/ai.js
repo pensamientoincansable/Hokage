@@ -89,6 +89,7 @@ export class AIController {
     }
     const out = { ...this.plan };
     if (this.pulse) {
+      out.blockPressed = this.pulse.block;
       out.light = this.pulse.light;
       out.heavy = this.pulse.heavy;
       out.kick = this.pulse.kick;
@@ -101,6 +102,7 @@ export class AIController {
       out.grab = this.pulse.grab;
       this.pulse = null;
     } else {
+      out.blockPressed = false;
       out.light = out.heavy = out.kick = false;
       out.special1 = out.special2 = out.ultimate = false;
       out.jump = out.dash = out.evade = out.grab = false;

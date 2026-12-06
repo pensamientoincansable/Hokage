@@ -1,6 +1,6 @@
 # HOKAGE — Shinobi Fatal Clash
 
-Juego de peleas 2.5D de temática ninja. **Naruto**, integrado desde el modelo de `/Naruto`, combate en una ciudad construida con **Futuristic low poly city by Niko**.
+Juego de peleas 2.5D de temática ninja. El personaje inicial es el **Luchador de Kung Fu** del GLB aportado en `assets/models/luchador-de-kung-fta-t-7.glb`; combate en una ciudad construida con **Futuristic low poly city by Niko**.
 
 ## Arrancar el juego
 
@@ -54,18 +54,19 @@ Las teclas se pueden reasignar en **Ajustes**. Esc cancela la reasignación y un
 
 ## Personajes y combate
 
-- Naruto es el personaje inicial, con texturas originales, **93 articulaciones** y cuatro mallas de piel. Se han retirado los kunai y las carcasas de contorno duplicadas.
+- El Luchador de Kung Fu es el personaje inicial, con esqueleto articulado de **11 huesos** y animación esquelética de taijutsu.
 - Guardia, desplazamiento, salto, jab, directo, patada circular, barrido, patada aérea, canalización de chakra, reacción al golpe y K.O. usan animación esquelética con transiciones.
-- Los ataques tienen preparación, contacto y recuperación sincronizados con sus ventanas de daño. Un pequeño búfer de entrada permite encadenar una pulsación al final de la recuperación; recibir daño interrumpe los ataques pendientes.
-- **Personaje y chakra → Dojo Shinobi** permite probar las cinco técnicas, cambiar alias, altura y dos naturalezas. El aspecto de Naruto se conserva. El editor anterior de rostro, ropa, cabello y accesorios sigue disponible al elegir **Shinobi personalizado**; los rivales mantienen sus diseños propios.
+- La guardia admite una **parada perfecta** por timing: pulsa defensa justo antes del impacto para anular el golpe, interrumpir al rival y recuperar chakra. Mantener guardia protege, pero no renueva la ventana de parry.
+- Los ataques tienen preparación, contacto y recuperación sincronizados con sus ventanas de daño; el bloqueo respeta el stun específico de cada movimiento. Un pequeño búfer de entrada permite encadenar una pulsación al final de la recuperación; recibir daño interrumpe los ataques pendientes.
+- **Personaje y chakra → Dojo Shinobi** permite probar las cinco técnicas, cambiar alias, altura y dos naturalezas. El luchador importado conserva su modelo; el editor de rostro, ropa, cabello y accesorios sigue disponible al elegir **Shinobi personalizado**. Los rivales mantienen sus diseños propios.
 - 8 naturalezas de chakra, 28 fusiones, estados alterados, combos, bloqueo, proyectiles y objetos de vitalidad / chakra / mejoras temporales.
-- 30 misiones con oleadas, seis jefes y combate rápido. Los guardados antiguos conservan progreso y ajustes; si no elegían un modelo, pasan a usar Naruto.
+- 30 misiones con oleadas, seis jefes y combate rápido. Los guardados conservan progreso y ajustes; los guardados de Naruto migran al nuevo luchador.
 
 ## Escenarios y rendimiento
 
 Se reutilizan 18 piezas reales del FBX de Niko: torres, hábitats, estaciones, cubiertas, equipos y vehículos. Hay seis distribuciones: **avenida, azotea, callejón, terminal, puente y plaza**, con iluminación, señalización y lluvia según la zona.
 
-Los GLB preparados ocupan aproximadamente **256 KiB (Naruto)** y **1,75 MiB (ciudad)**. El navegador no descarga ni interpreta los DAE, FBX o Blender originales. La ciudad usa instancias y detalles fusionados; los personajes comparten geometría/texturas, pero tienen materiales y esqueletos independientes. Se liberan los recursos de combates y oleadas anteriores.
+El modelo inicial aportado ocupa aproximadamente **20,6 MiB**; el GLB de la ciudad ocupa **1,75 MiB**. El navegador no descarga ni interpreta los DAE, FBX o Blender originales. La ciudad usa instancias y detalles fusionados; los personajes comparten geometría/texturas, pero tienen materiales y esqueletos independientes. Se liberan los recursos de combates y oleadas anteriores.
 
 La simulación usa pasos de 60 Hz con recuperación limitada tras fotogramas largos. La cámara adapta distancia al ancho, a la separación de los luchadores y a la altura de los saltos. Los nuevos guardados en dispositivos táctiles empiezan en calidad baja; el render ajusta su resolución bajo carga. Calidad alta añade sombras y bloom; no se promete un FPS concreto en todo el hardware.
 
@@ -104,9 +105,9 @@ La herramienta usa Three.js en un navegador de preparación, convierte los origi
 index.html              entrada de Vite
 js/                     juego, entrada, animación, combate, escenario y UI
 css/                    estilos, HUD y controles táctiles
-Naruto/                 modelo y texturas originales aportados
+Naruto/                 modelo y texturas originales conservados
 assets/*.fbx, *.blend    ciudad original aportada
-assets/models/          GLB preparados y manifiesto de procedencia
+assets/models/          luchador inicial, GLB de ciudad y assets archivados
 assets/img/             arte de interfaz y retrato derivado del modelo
 scripts/                preparación reproducible de assets y fuentes
 tests/                 pruebas unitarias y Playwright
@@ -115,7 +116,8 @@ tests/                 pruebas unitarias y Playwright
 ## Créditos
 
 - **Ciudad:** Futuristic low poly city by **Niko**, desde los archivos aportados al repositorio.
-- **Personaje:** modelo y texturas de `/Naruto`. Naruto pertenece a sus respectivos titulares; este juego es un homenaje no oficial.
+- **Luchador de Kung Fu:** modelo GLB aportado en `assets/models/luchador-de-kung-fta-t-7.glb`; el repositorio no incluye autoría ni licencia verificable.
+- **Modelo Naruto:** se conserva como asset histórico, pero ya no es el personaje jugable inicial.
 - **Animación de taijutsu:** poses y clips creados en código para esta integración; no se han descargado animaciones de terceros.
 - **Motor:** Three.js r160, Web Audio, Vite. Fuentes locales Cinzel, Orbitron, Teko y símbolos de Noto Sans JP, distribuidas mediante Fontsource (SIL OFL).
 
