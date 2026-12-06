@@ -42,7 +42,7 @@ export function menuScreen(save, input) {
       <div>
         <div class="menu-kicker">Shinobi Fatal Clash</div>
         <div class="gold-title menu-title">HOKAGE</div>
-        <div class="menu-sub">NARUTO × NEO CITY · TAIJUTSU</div>
+        <div class="menu-sub">KUNG FU × NEO CITY · TAIJUTSU</div>
       </div>
     </div>
     <nav class="menu-nav">
@@ -91,7 +91,7 @@ export function editorScreen(app) {
   const isCustomizable = ["custom", "futuristic", "robot"].includes(app.model);
   const tabs = isCustomizable ? ["identidad","rostro","cabello","ojos","marcas","ropa","accesorios","elementos","inspiraciones"] : ["identidad", "elementos"];
   const tabBtns = tabs.map((t,i)=>`<button class="tab ${i===0?"on":""}" data-tab="${t}">${t}</button>`).join("");
-  const lead = app.model === "futuristic" ? "Ninja futurista — estilo Virtua Fighter, neón y filo cibernético." : app.model === "robot" ? "Ninja robot — chasis de combate, ojos rojos." : app.model === "custom" ? "Crea tu shinobi y prueba sus técnicas." : "Elige tu alias y tus dos naturalezas de chakra.";
+  const lead = app.model === "futuristic" ? "Ninja futurista — estilo Virtua Fighter, neón y filo cibernético." : app.model === "robot" ? "Ninja robot — chasis de combate, ojos rojos." : app.model === "custom" ? "Crea tu shinobi y prueba sus técnicas." : app.model === "kungfu" ? "Luchador de Kung Fu — modelo 3D articulado, listo para el combate." : "Elige tu alias y tus dos naturalezas de chakra.";
   return el(`<div class="screen" id="editor">
     <div class="editor-grid">
       <div class="panel editor-side">
@@ -131,14 +131,16 @@ export function editorFields(tab, app) {
   const HAIR_SWATCHES = ["#f2d36b", "#1a1a1e", "#c81e3a", "#e8d080", "#c8d0d8", "#2a2018", "#7a5cff", "#f2a0c0", "#d8e4ea", "#1e6b3a"];
   const OUTFIT_SWATCHES = ["#2b3548", "#c81e3a", "#1c2430", "#e07020", "#3a2a58", "#1e6b3a", "#c8b090", "#111111", "#d8c8a0", "#0c1018"];
   if (tab === "identidad") {
-    const model = sel("Personaje", [{ id: "futuristic", name: "Ninja Futurista — VF" }, { id: "robot", name: "Ninja Robot — serie R" }, { id: "custom", name: "Shinobi personalizado" }, { id: "naruto", name: "Naruto (legacy)" }], app.model, "model");
+    const model = sel("Personaje", [{ id: "kungfu", name: "Luchador de Kung Fu" }, { id: "futuristic", name: "Ninja Futurista — VF" }, { id: "robot", name: "Ninja Robot — serie R" }, { id: "custom", name: "Shinobi personalizado" }], app.model, "model");
     const identity = `${model}<div class="field"><label for="fighter-name">Nombre de combate</label><input id="fighter-name" type="text" maxlength="18" data-name value="${escapeHTML(app.name)}" /></div>
       <div class="field"><label for="fighter-height">Altura</label><input id="fighter-height" type="range" min="0.9" max="1.12" step="0.01" data-num="height" value="${app.height}" /></div>`;
-    const note = app.model === "futuristic"
+    const note = app.model === "kungfu"
+      ? `<p class="asset-note">Luchador de Kung Fu 3D con esqueleto articulado y animaciones de combate.</p>`
+      : app.model === "futuristic"
       ? `<p class="asset-note">Modelo Ninja Futurista (media/ninja futurista.png). Animación VF con anticipación y follow-through, holograma de pecho con textura original.</p>`
       : app.model === "robot"
       ? `<p class="asset-note">Modelo Ninja Robot (media/ninja robot.png). Enemigos robotizados con textura original y variaciones sintéticas.</p>`
-      : app.model !== "custom" ? `<p class="asset-note">Legacy Naruto — se redirige automáticamente al Ninja Futurista para cumplir compatibilidad. Usa "Personalizado" para editor completo.</p>` : "";
+      : "";
     if (!["custom", "futuristic", "robot"].includes(app.model)) return `${identity}${note}`;
     return `${identity}${note}
       ${sel("Género", [{id:"male",name:"Masculino"},{id:"female",name:"Femenino"},{id:"androgynous",name:"Andrógino"}], app.gender, "gender")}
@@ -284,7 +286,7 @@ export function hud(p1, p2, level, input) {
     <div class="hud-tools"><button data-act="fullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button><button data-act="pause" aria-label="Pausar combate" title="Pausa">Ⅱ</button></div>
     <div class="combo" id="combo">0 <small>HITS</small></div>
     <div class="announcer" id="announcer"></div>
-    <div class="help-strip" id="help">${escapeHTML(input.label("left"))}/${escapeHTML(input.label("right"))} mover · ${escapeHTML(input.label("up"))} salto · ${escapeHTML(input.label("down"))}+${escapeHTML(input.label("light"))} barrido · ${escapeHTML(input.label("block"))} guardia/protege · ${escapeHTML(input.label("evade"))} esquivar · ${escapeHTML(input.label("grab"))} agarre+flurry · ${escapeHTML(input.label("light"))}/${escapeHTML(input.label("heavy"))}/${escapeHTML(input.label("kick"))} taijutsu VF · ${escapeHTML(input.label("special1"))}/${escapeHTML(input.label("special2"))} jutsus · ${escapeHTML(input.label("ultimate"))} fusión · ${escapeHTML(input.label("dash"))} dash</div>
+    <div class="help-strip" id="help">${escapeHTML(input.label("left"))}/${escapeHTML(input.label("right"))} mover · ${escapeHTML(input.label("up"))} salto · ${escapeHTML(input.label("down"))}+${escapeHTML(input.label("light"))} barrido · ${escapeHTML(input.label("block"))} guardia · toque preciso: parry · ${escapeHTML(input.label("evade"))} esquivar · ${escapeHTML(input.label("grab"))} agarre+flurry · ${escapeHTML(input.label("light"))}/${escapeHTML(input.label("heavy"))}/${escapeHTML(input.label("kick"))} taijutsu VF · ${escapeHTML(input.label("special1"))}/${escapeHTML(input.label("special2"))} jutsus · ${escapeHTML(input.label("ultimate"))} fusión · ${escapeHTML(input.label("dash"))} dash</div>
     <div id="pause-slot"></div>
     <div id="result-slot"></div>
   </div>`);
@@ -330,8 +332,8 @@ export function creditsScreen() {
     <h3>Motor</h3>
     <p>Three.js · Web Audio · animación VF con interpolación suave y respiración.</p>
     <h3>Assets</h3>
-    <p>Ciudad: <strong>Futuristic low poly city by Niko</strong>.<br>Jugador: <strong>Ninja Futurista</strong> (media/ninja futurista.png).<br>Enemigos: <strong>Ninja Robot</strong> (media/ninja robot.png).<br>Katanas: <strong>media/descarga (1)-(4).png</strong> como pickups 3D.</p>
-    <p class="asset-note">Homenaje no oficial a VF & Naruto. Ver THIRD_PARTY_NOTICES y assets/models/README.md.</p>
+    <p>Ciudad: <strong>Futuristic low poly city by Niko</strong>.<br>Jugador: <strong>Luchador de Kung Fu</strong> (assets/models/luchador-de-kung-fta-t-7.glb).<br>Enemigos: <strong>Ninja Robot</strong> (media/ninja robot.png).<br>Katanas: <strong>media/descarga (1)-(4).png</strong> como pickups 3D.</p>
+    <p class="asset-note">Ver THIRD_PARTY_NOTICES y assets/models/README.md para créditos y permisos de los assets.</p>
     <div class="actions" style="justify-content:center"><button class="btn primary" data-go="menu">Volver</button><a class="btn ghost" href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Licencias</a></div>
   </div></div>`);
 }
@@ -353,7 +355,7 @@ export function touchLayer(player) {
         <button class="touch-btn jutsu" data-input="special1" aria-label="Jutsu 1: ${element1.name}" style="--element:${element1.color}"><b>${element1.kana}</b><span>JUTSU I</span></button>
         <button class="touch-btn jutsu" data-input="special2" aria-label="Jutsu 2: ${element2.name}" style="--element:${element2.color}"><b>${element2.kana}</b><span>JUTSU II</span></button>
         <button class="touch-btn ult" data-input="ultimate" aria-label="Fusión de chakra"><b>奥</b><span>FUSIÓN</span></button>
-        <button class="touch-btn utility" data-input="block" aria-label="Mantener guardia — PROTEGER" style="border-color:#8ab4ff; color:#c9f6ff;"><b>◇</b><span>PROTEGE</span></button>
+        <button class="touch-btn utility" data-input="block" aria-label="Mantener para proteger; toca justo antes del impacto para un parry" style="border-color:#8ab4ff; color:#c9f6ff;"><b>◇</b><span>PROTEGE</span></button>
         <button class="touch-btn attack" data-input="light" aria-label="Puño ligero, barrido al agacharse"><b>PUÑO</b><span>JAB</span></button>
         <button class="touch-btn attack" data-input="heavy" aria-label="Puño fuerte"><b>FUERTE</b><span>DIRECTO</span></button>
         <button class="touch-btn attack" data-input="kick" aria-label="Patada circular o aérea"><b>PATADA</b><span>CIRCULAR</span></button>

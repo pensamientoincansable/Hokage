@@ -9,7 +9,7 @@ import { Renderer } from "./renderer.js";
 import { Stage } from "./stage.js";
 import { FX } from "./fx.js";
 import { createNinja, disposeNinja } from "./ninja.js";
-import { createNaruto } from "./naruto.js";
+import { createKungFuFighter } from "./kung-fu.js";
 import { loadAssets } from "./assets.js";
 import { disposeTree } from "./resources.js";
 import { Fighter, Match } from "./combat.js";
@@ -99,11 +99,10 @@ export class Game {
       this.playerNinja.root.parent?.remove(this.playerNinja.root);
       disposeNinja(this.playerNinja);
     }
-    // Futurista y robot son variantes cibernéticas; custom sigue procedural; naruto legacy -> futurista
-    if (app.model === "custom" || app.model === "futuristic" || app.model === "robot") {
+    if (["custom", "futuristic", "robot"].includes(app.model)) {
       this.playerNinja = createNinja(app);
     } else {
-      this.playerNinja = createNaruto(app);
+      this.playerNinja = createKungFuFighter(app);
     }
     this.renderer.scene.add(this.playerNinja.root);
   }
@@ -538,6 +537,11 @@ export class Game {
     } else if (ev.type === "block") {
       this.audio.sfx("block");
       this.spawnDamage(ev.def, 0, "#8ab4ff");
+    } else if (ev.type === "parry") {
+      this.audio.sfx("block");
+      this.announce("¡PARRY!");
+      this.fx?.burst(ev.def.x, 1.1, 0, "#c9f6ff", 18, 6);
+      this.renderer.shake = 0.18;
     } else if (ev.type === "jump") {
       this.audio.sfx("jump");
     } else if (ev.type === "special") {
@@ -634,6 +638,7 @@ export class Game {
       special2: this.input.wasPressed("special2"),
       ultimate: this.input.wasPressed("ultimate"),
       block: this.input.isDown("block"),
+      blockPressed: this.input.wasPressed("block"),
       dash: this.input.wasPressed("dash") || dashTap !== 0,
       dashDirection: dashTap,
       evade: this.input.wasPressed("evade"),

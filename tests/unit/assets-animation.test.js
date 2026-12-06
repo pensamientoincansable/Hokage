@@ -65,6 +65,14 @@ test("prepared files match their manifest and the supplied authoring assets", as
     assert.equal(data.length, details.bytes, file);
     assert.equal(createHash("sha256").update(data).digest("hex"), details.sha256, file);
   }
+  const fighter = await readFile("assets/models/luchador-de-kung-fta-t-7.glb");
+  assert.equal(fighter.readUInt32LE(0), 0x46546c67);
+  const fighterJson = JSON.parse(fighter.subarray(20, 20 + fighter.readUInt32LE(12)).toString());
+  assert.equal(fighterJson.meshes.length, 1);
+  assert.equal(fighterJson.skins[0].joints.length, 11);
+  assert.equal(fighterJson.animations[0].name, "idle breathe");
+  assert.ok(fighter.length > 20_000_000);
+
   const glb = await readFile("assets/models/naruto.glb");
   assert.equal(glb.readUInt32LE(0), 0x46546c67);
   const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());

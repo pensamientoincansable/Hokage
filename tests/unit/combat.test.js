@@ -101,6 +101,60 @@ test("guard blocks damage/status effects; combo scaling is per attacker", () => 
   assert.equal(match.combo, 1);
 });
 
+test("guard uses move-specific blockstun and a timed parry interrupts a committed attack", () => {
+  const { p1, p2, match, events } = setup();
+  p1.blocking = true; p1.facing = 1; p2.facing = -1;
+  match.tryHit(p2, p1, { ...MOVES.light, id: "light" });
+  assert.equal(p1.blockstun, MOVES.light.blockstun);
+  assert.equal(p1.hp, 99);
+
+  p1.blocking = false; p1.blockstun = 0; match.hitstop = 0;
+  match.control(p1, { block: true, blockPressed: true });
+  assert.equal(p1.parryWindow, 0.12);
+  match.physics(p1, 0.04);
+  match.control(p1, { block: true, blockPressed: true });
+  assert.ok(Math.abs(p1.parryWindow - 0.08) < 1e-8, "holding guard cannot refresh the parry window");
+  p2.attackHit = false; p2.move = { ...MOVES.heavy, id: "heavy" }; p2.state = "heavy";
+  match.tryHit(p2, p1, p2.move);
+  assert.equal(p1.hp, 99, "a clean parry takes no chip damage");
+  assert.equal(p1.parryWindow, 0);
+  assert.equal(p2.move, null, "the parry cancels the attack");
+  assert.ok(p2.hitstun >= 0.3);
+  assert.ok(events.some((event) => event.type === "parry"));
+});
+
+test("a projectile keeps its launch direction even if its owner turns around", () => {
+  const { p1, p2, match } = setup();
+  p1.facing = 1; p1.x = 0; p2.x = 3;
+  match.projectiles.push({ x: 2.3, y: 1.1, vx: 2, direction: 1, owner: p1, damage: 10, size: 0.3, life: 1, hitstun: 0.3, knock: 2, chip: 1 });
+  p1.facing = -1;
+  match.stepProjectiles(0.1);
+  assert.ok(p2.hp < 100);
+  assert.ok(p2.vx > 0, "knockback follows the projectile, not the owner's current facing");
+});
+
+test("a guarding fighter can defend against a ranged bind without taking its status", () => {
+  const { p1, p2, match } = setup();
+  p1.elements = ["shadow", "fire"]; p1.chakra = 100; p1.facing = 1;
+  p2.x = 3; p2.facing = -1; p2.blocking = true;
+  assert.equal(match.special(p1, 1), true);
+  match.physics(p1, 0.17);
+  assert.equal(p2.hp, 98);
+  assert.equal(p2.statuses.length, 0);
+  assert.equal(p2.blockstun, 0.24);
+});
+
+test("a completed grab cannot be chained again before its recovery cooldown", () => {
+  const { p1, match } = setup();
+  assert.equal(match.tryGrab(p1), true);
+  for (let i = 0; i < 100 && p1.grabTarget === null; i++) match.physics(p1, 1 / 60);
+  for (let i = 0; i < 100 && p1.grabTarget; i++) match.physics(p1, 1 / 60);
+  assert.equal(p1.grabTarget, null);
+  for (let i = 0; i < 15; i++) match.physics(p1, 1 / 60);
+  assert.equal(match.tryGrab(p1), false);
+  assert.ok(p1.cd.grab > 0);
+});
+
 test("KO is terminal; a late projectile cannot overwrite the winner", () => {
   const { p1, p2, match, events } = setup();
   match.applyHit(p2, p1, 200, 0.3, 2, false);

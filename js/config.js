@@ -292,9 +292,9 @@ export function fusionUltimate(a, b) {
   return { ...base, chakra: 100, cooldown: 8, hitstun: 0.85, ultimate: true, statuses };
 }
 
-// Apariencia futurista por defecto — ninja cibernético de neón
+// El luchador de Kung Fu aportado es el personaje inicial.
 export const DEFAULT_APPEARANCE = {
-  model: "futuristic",
+  model: "kungfu",
   name: "Kage Neon",
   gender: "androgynous",
   height: 1,

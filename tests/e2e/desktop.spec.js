@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { boot, runtimeErrors, quickFight, readyFight, placeInRange } from "./helpers.js";
 
-test("loads real Naruto and the instanced Niko city without authoring files or external CDNs", async ({ page }) => {
+test("loads the Kung Fu fighter and instanced Niko city without authoring files or external CDNs", async ({ page }) => {
   const errors = runtimeErrors(page);
   const requests = [];
   page.on("request", (request) => requests.push(request.url()));
@@ -13,7 +13,7 @@ test("loads real Naruto and the instanced Niko city without authoring files or e
     game.stage.group.traverse((node) => { if (node.isInstancedMesh) instances++; });
     return { model: game.playerNinja.modelType, skins, instances, height: game.playerNinja.model.userData.height };
   });
-  expect(assets.model).toBe("naruto"); expect(assets.skins).toBe(4); expect(assets.instances).toBeGreaterThan(10);
+  expect(assets.model).toBe("kungfu"); expect(assets.skins).toBe(1); expect(assets.height).toBe(2.2); expect(assets.instances).toBeGreaterThan(10);
   await expect(page.locator("#touch")).toHaveCount(0);
   expect(requests.some((url) => /\.fbx|\.blend|model\.dae/.test(url))).toBe(false);
   expect(requests.filter((url) => new URL(url).origin !== new URL(page.url()).origin)).toEqual([]);
@@ -64,7 +64,7 @@ test("remapping persists, help reflects it, and typing a name never triggers gam
   expect(errors).toEqual([]);
 });
 
-test("Naruto editor preserves the original appearance and offers the legacy custom fighter", async ({ page }) => {
+test("Kung Fu fighter editor preserves the selected model and offers the procedural custom fighter", async ({ page }) => {
   const errors = runtimeErrors(page);
   await boot(page); await page.locator('[data-go="editor"]').click();
   await expect(page.locator('[data-tab="cabello"]')).toHaveCount(0);
@@ -75,8 +75,8 @@ test("Naruto editor preserves the original appearance and offers the legacy cust
   await page.locator('[data-k="model"][data-v="custom"]').click();
   await expect(page.locator('[data-tab="cabello"]')).toBeVisible();
   expect(await page.evaluate(() => __hokage.playerNinja.modelType)).toBe("custom");
-  await page.locator('[data-k="model"][data-v="naruto"]').click();
-  expect(await page.evaluate(() => __hokage.playerNinja.modelType)).toBe("naruto");
+  await page.locator('[data-k="model"][data-v="kungfu"]').click();
+  expect(await page.evaluate(() => __hokage.playerNinja.modelType)).toBe("kungfu");
   expect(errors).toEqual([]);
 });
 
@@ -147,11 +147,11 @@ test("a newer level request cancels an obsolete intro", async ({ page }) => {
 
 test("missing model shows a useful retry screen instead of a broken fight", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("hokage.save.v1", JSON.stringify({ settings: { quality: "baja", music: 0, sfx: 0 } })));
-  await page.route("**/*naruto*.glb", (route) => route.fulfill({ status: 503, body: "unavailable" }));
+  await page.route("**/*luchador-de-kung-fta-t-7.glb", (route) => route.fulfill({ status: 503, body: "unavailable" }));
   await page.goto("/");
-  await expect(page.locator("#boot-error")).toContainText("Naruto");
+  await expect(page.locator("#boot-error")).toContainText("Kung Fu");
   await expect(page.getByRole("button", { name: "Volver a intentar" })).toBeVisible();
-  await page.unroute("**/*naruto*.glb");
+  await page.unroute("**/*luchador-de-kung-fta-t-7.glb");
   await page.getByRole("button", { name: "Volver a intentar" }).click();
   await expect(page.locator("#menu")).toBeVisible();
 });
